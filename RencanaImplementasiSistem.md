@@ -10,9 +10,9 @@
 
 **Pembaruan terakhir** 19 Desember 2026
 
-**Posisi saat ini** Fase 3 sudah diterapkan di MySQL VPS. F1.2 ditunda oleh pemilik. Fase 2 ditunda sampai fitur aplikasi selesai.
+**Posisi saat ini** Fase 3 dan 4 selesai di MySQL VPS. F1.2 dan Fase 2 tetap ditunda.
 
-**Mulai dari sini** Kerjakan F4.1 lalu F4.2 untuk LPA. Gunakan DocumentPolicy dan nama rute archives.lpa.index. Setelah unduhan tersedia, uji U04 lewat HTTP untuk menutup F3.5.
+**Mulai dari sini** Kerjakan F5.1 untuk BAP. Gunakan alur LPA sebagai acuan, pisahkan kueri dan izin per kategori, lalu uji akses silang sebelum F5.2.
 
 ### Catatan serah terima
 
@@ -57,16 +57,18 @@
 - [x] F3.2 Buat migrasi arsip, log aktivitas, dan status akun. Uji seeder izin dua kali tanpa duplikasi.
 - [x] F3.3 Terapkan kebijakan akses per kategori dan tindakan. Ganti pemeriksaan ID tetap di sidebar dan periksa izin di server.
 - [x] F3.4 Lengkapi pengelolaan akun dan pencabutan sesi. Lindungi admin aktif terakhir.
-- [ ] F3.5 Catat aktivitas autentikasi, perubahan akun, dan perubahan izin. Jalankan U01–U04 dan periksa log terkait.
+- [x] F3.5 Catat aktivitas autentikasi, perubahan akun, dan perubahan izin. Jalankan U01–U04 dan periksa log terkait.
 
-Log autentikasi, akun, dan izin sudah diterapkan. U04 lulus pada tingkat kebijakan akses. Uji HTTP berkas menunggu Fase 4. Penamaan rute daftar kategori mengikuti pola `archives.{kategori}.index`. Terapkan pemeriksaan pemilik dokumen pada setiap aksi ubah.
+Log autentikasi, akun, dan izin sudah diterapkan. U04 lulus melalui permintaan HTTP dalam tes Laravel. Unduhan LPA ditolak setelah izin dicabut. Penamaan rute daftar kategori mengikuti pola `archives.{kategori}.index`. Terapkan pemeriksaan pemilik dokumen pada setiap aksi ubah.
 
 ### Fase 4 — Arsip LPA (minggu 7–8)
 
-- [ ] F4.1 Ganti referensi Buku Tanah dan aktifkan rute LPA dengan otorisasi.
-- [ ] F4.2 Implementasikan unggah privat, validasi nomor dan berkas, serta pembersihan unggahan gagal.
-- [ ] F4.3 Buat daftar, detail, pencarian, filter, paginasi, dan unduhan terotorisasi.
-- [ ] F4.4 Implementasikan ubah, hapus lunak, pemulihan, dan log tindakan. Jalankan U05–U10 untuk LPA dengan akun berbeda.
+- [x] F4.1 Ganti referensi Buku Tanah dan aktifkan rute LPA dengan otorisasi.
+- [x] F4.2 Implementasikan unggah privat, validasi nomor dan berkas, serta pembersihan unggahan gagal.
+- [x] F4.3 Buat daftar, detail, pencarian, filter, paginasi, dan unduhan terotorisasi.
+- [x] F4.4 Implementasikan ubah, hapus lunak, pemulihan, dan log tindakan. Jalankan U05–U10 untuk LPA dengan akun berbeda.
+
+Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/archives`. Sertakan direktori ini dan tabel `document_revisions` dalam cadangan. Versi lama disimpan saat berkas diganti, tanpa antarmuka riwayat. Batas khusus situs FILEA di VPS adalah 12 MB untuk badan permintaan Nginx dan POST PHP, serta 10 MB untuk berkas PDF.
 
 ### Fase 5 — BAP, Proposal, dashboard, dan audit (minggu 9–10)
 
@@ -97,6 +99,7 @@ Log autentikasi, akun, dan izin sudah diterapkan. U04 lulus pada tingkat kebijak
 | 19 Des 2026 | F1.1 dan F1.3 selesai | Commit `42653e3`. PHPUnit 3 tes, 27 pemeriksaan lulus pada PHP 8.4 dan SQLite dalam memori. VPS mengembalikan 302 untuk tamu dan 200 untuk admin pada daftar akun. | Jalankan ulang tes pada MySQL di Fase 3. |
 | 19 Des 2026 | F1.4 dan F1.5 selesai untuk prototipe | Keputusan bagian 8 dan UC01–UC09. Pemilik menunda F1.2. | F2.1 Diagram robustness. |
 | 19 Des 2026 | F3.1–F3.4 selesai, F3.5 sebagian | Migrasi MySQL VPS dan verifikasi akun lama berhasil. Commit 7858c9a. PHPUnit MySQL terpisah lulus 5 tes dan 63 pemeriksaan. Seeder dua kali menghasilkan 12 izin. Dashboard, daftar, tambah dan edit akun HTTP 200. Log login dan logout terverifikasi. | F4.1 LPA. Tunda Fase 2 dan pertahankan akses demo sesuai arahan pemilik. |
+| 19 Des 2026 | F3.5 dan F4.1–F4.4 selesai | Commit cabaf2d, 8 tes MySQL dan 117 pemeriksaan lulus. VPS mengembalikan 200 pada daftar dan formulir LPA. Uji multipart 10 MB tanpa metadata mengembalikan 422 hanya untuk metadata. Tidak ada arsip uji di database aktif. | F5.1 BAP, lanjutkan U05 dan U08 lintas kategori. |
 
 **Contoh perintah untuk sesi baru**
 
@@ -212,13 +215,13 @@ Centang hanya setelah seluruh skenario pada ID tersebut lulus. Jika gagal, catat
 | [x] | U01 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
 | [x] | U02 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
 | [x] | U03 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
-| [ ] | U04 | — | — |
-| [ ] | U05 | — | — |
-| [ ] | U06 | — | — |
-| [ ] | U07 | — | — |
-| [ ] | U08 | — | — |
-| [ ] | U09 | — | — |
-| [ ] | U10 | — | — |
+| [x] | U04 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
+| [ ] | U05 | 19 Des 2026 · cabaf2d | LPA lulus, lengkapi uji lintas kategori pada Fase 5 · tests/Feature/LpaTest.php |
+| [x] | U06 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
+| [x] | U07 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
+| [ ] | U08 | 19 Des 2026 · cabaf2d | LPA lulus, lengkapi uji lintas kategori pada Fase 5 · tests/Feature/LpaTest.php |
+| [x] | U09 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
+| [x] | U10 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
 | [ ] | U11 | — | — |
 | [ ] | U12 | — | — |
 
