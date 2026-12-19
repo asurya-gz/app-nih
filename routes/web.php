@@ -23,45 +23,19 @@ Route::middleware(['auth', EnsureActiveAccount::class])->group(function () {
     Route::get('panel/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 });
 
-// Middleware untuk Buku Tanah (permission_id = 9)
-// Route::middleware(['auth', CheckPermission::class.':9'])->group(function () {
-//     Route::get('panel/lpa', [BukuTanahController::class, 'list']);
-//     Route::get('panel/lpa/add', [BukuTanahController::class, 'add']);
-//     Route::post('panel/lpa/add', [BukuTanahController::class, 'insert']);
-//     Route::get('panel/lpa/edit/{id}', [BukuTanahController::class, 'edit']);
-//     Route::put('panel/lpa/edit/{id}', [BukuTanahController::class, 'update'])->name('bukutanah.update');
-//     Route::delete('panel/lpa/delete/{id}', [BukuTanahController::class, 'delete'])->name('bukutanah.delete');
-// });
-
-// Middleware untuk Warkah (permission_id = 12)
-// Route::middleware(['auth', CheckPermission::class.':12'])->group(function () {
-//     Route::get('panel/warkah', [WarkahController::class, 'list']);
-//     Route::get('panel/warkah/add', [WarkahController::class, 'add']);
-//     Route::post('panel/warkah/add', [WarkahController::class, 'insert']);
-//     Route::get('panel/warkah/edit/{id}', [WarkahController::class, 'edit']);
-//     Route::put('panel/warkah/edit/{id}', [WarkahController::class, 'update'])->name('warkah.update');
-//     Route::delete('panel/warkah/delete/{id}', [WarkahController::class, 'delete'])->name('warkah.delete');
-// });
-
-// Middleware untuk Surat Ukur (permission_id = 15)
-// Route::middleware(['auth', CheckPermission::class.':15'])->group(function () {
-//     Route::get('panel/suratukur', [SuratUkurController::class, 'list']);
-//     Route::get('panel/suratukur/add', [SuratUkurController::class, 'add']);
-//     Route::post('panel/suratukur/add', [SuratUkurController::class, 'insert']);
-//     Route::get('panel/suratukur/edit/{id}', [SuratUkurController::class, 'edit']);
-//     Route::put('panel/suratukur/edit/{id}', [SuratUkurController::class, 'update'])->name('suratukur.update');
-//     Route::delete('panel/suratukur/delete/{id}', [SuratUkurController::class, 'delete'])->name('suratukur.delete');
-// });
-
-// Middleware untuk Gambar Ukur (permission_id = 18)
-// Route::middleware(['auth', CheckPermission::class.':18'])->group(function () {
-//     Route::get('panel/gambarukur', [GambarUkurController::class, 'list']);
-//     Route::get('panel/gambarukur/add', [GambarUkurController::class, 'add']);
-//     Route::post('panel/gambarukur/add', [GambarUkurController::class, 'insert']);
-//     Route::get('panel/gambarukur/edit/{id}', [GambarUkurController::class, 'edit']);
-//     Route::put('panel/gambarukur/edit/{id}', [GambarUkurController::class, 'update'])->name('gambarukur.update');
-//     Route::delete('panel/gambarukur/delete/{id}', [GambarUkurController::class, 'delete'])->name('gambarukur.delete');
-// });
+Route::middleware(['auth', EnsureActiveAccount::class])
+    ->prefix('panel/lpa')->name('archives.lpa.')->controller(LPAController::class)
+    ->where(['id' => '[0-9]+'])->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/add', 'create')->name('create');
+        Route::post('/', 'save')->name('store');
+        Route::get('/{id}', 'show')->name('show');
+        Route::get('/{id}/edit', 'edit')->name('edit');
+        Route::put('/{id}', 'save')->name('update');
+        Route::get('/{id}/download', 'download')->name('download');
+        Route::delete('/{id}', 'destroy')->name('destroy');
+        Route::post('/{id}/restore', 'restore')->name('restore');
+    });
 
 Route::middleware(['auth', EnsureActiveAccount::class, AdminUserMiddleware::class])->group(function () {
     Route::get('panel/user', [UserController::class, 'list']);

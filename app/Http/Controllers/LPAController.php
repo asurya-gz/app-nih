@@ -2,191 +2,191 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\LPA;
+use App\Models\Document;
+use App\Support\Activity;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
-use App\Http\Controllers\BaseController;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class LPAController extends Controller
 {
-    protected $baseController;
-
-    public function __construct(BaseController $baseController)
+    private function authorizeAction(string $action, ?Document $document = null): void
     {
-        $this->baseController = $baseController;
+        if (auth()->user()->cannot($action, $document ?? [Document::class, 'lpa'])) {
+            Activity::record("archive.$action", $document?->id, 'denied', 'lpa');
+            abort(403);
+        }
     }
 
-    /**
-     * Menampilkan daftar Buku Tanah
-     */
-    public function list(Request $request) 
-{
-    // Ambil parameter pencarian dari query string
-    $search = $request->get('search');
+    private function find(int $id, string $action): Document
+    {
+        $query = Document::where('category', 'lpa');
+        if ($action === 'restore') {
+            $query->onlyTrashed();
+        }
+        $document = $query->findOrFail($id);
+        $this->authorizeAction($action, $document);
 
-    // Jika ada pencarian, cari berdasarkan beberapa kolom
-    if ($search) {
-        $getRecord = LPA::join('wilayah', 'buku_tanahs.wilayah_id', '=', 'wilayah.id')
-            ->join('hak', 'buku_tanahs.hak_id', '=', 'hak.id') // JOIN tabel Hak
-            ->select(
-                'buku_tanahs.*', 
-                'wilayah.nama as wilayah_nama', 
-                'hak.jenis_hak as hak_nama', // Tambahkan nama hak
-                \DB::raw("CASE WHEN bagian = 1 THEN 'Kiri' WHEN bagian = 2 THEN 'Kanan' ELSE 'Tidak Diketahui' END as bagian_name"),
-                \DB::raw("CASE WHEN rak = 1 THEN 'Atas' WHEN rak = 2 THEN 'Tengah' WHEN rak = 3 THEN 'Bawah' ELSE 'Tidak Diketahui' END as rak_name")
-            )
-            ->where(function($query) use ($search) {
-                $query->where('buku_tanahs.nomor_tanah', 'like', "%$search%")
-                      ->orWhere('hak.jenis_hak', 'like', "%$search%")
-                      ->orWhere('buku_tanahs.tahun', 'like', "%$search%")
-                      ->orWhere('buku_tanahs.ruang', 'like', "%$search%")
-                      ->orWhere('buku_tanahs.lemari', 'like', "%$search%")
-                      ->orWhere('wilayah.nama', 'like', "%$search%")
-                      ->orWhere(\DB::raw("CASE WHEN bagian = 1 THEN 'Kiri' WHEN bagian = 2 THEN 'Kanan' ELSE 'Tidak Diketahui' END"), 'like', "%$search%")
-                      ->orWhere(\DB::raw("CASE WHEN rak = 1 THEN 'Atas' WHEN rak = 2 THEN 'Tengah' WHEN rak = 3 THEN 'Bawah' ELSE 'Tidak Diketahui' END"), 'like', "%$search%");
-            })
-            ->paginate(5);
-    } else {
-        $getRecord = BukuTanah::with(['wilayah', 'hak'])->paginate(5); // Tambahkan eager loading untuk Hak
+        return $document;
     }
 
-    $data['getRecord'] = $getRecord;
-    return view('panel.bukutanah.list', $data);
-}
-
-
-
-    /**
-     * Menampilkan form tambah Buku Tanah
-     */
-    public function add() 
+    public function index(Request $request)
     {
-        // Mengambil data wilayah
-        $wilayah = $this->baseController->getWilayah();
-
-        // Mengambil data hak
-        $hak = $this->baseController->getHak();
-        
-        // Menampilkan form tambah Buku Tanah dengan data wilayah
-        return view('panel.bukutanah.add', compact('wilayah', 'hak'));
-    }
-
-    /**
-     * Menyimpan data Buku Tanah
-     */
-    public function insert(Request $request)
-    {
-        // Validasi data yang di-submit
+        $this->authorizeAction('viewAny');
         $request->validate([
-            'nomor_tanah' => 'required|unique:buku_tanahs|numeric',
-            'hak_id' => 'required',
-            'wilayah_id' => 'required',
-            'tahun' => 'required|numeric',
-            'ruang' => 'required|regex:/^[a-zA-Z\s]+$/',
-            'lemari' => 'required',
-            'bagian' => 'required',
-            'rak' => 'required',
-        ],[
-            'nomor_tanah.required' => "Nomor Urut harus diisi!",
-            'nomor_tanah.unique' => 'Nomor Urut sudah terdaftar!',
-            'nomor_tanah.numeric' => 'Inputan harus dalam bentuk angka!',
-            'hak_id.required' => 'Jenis Hak harus dipilih!',
-            'wilayah_id.required' => 'Wilayah harus dipilih!',
-            'tahun.required' => 'Tahun harus diisi!',
-            'tahun.numeric' => 'Inputan harus dalam bentuk angka!',
-            'ruang.required' => 'Ruang harus diisi!',
-            'ruang.regex' => 'Inputan harus dalam bentuk huruf!',
-            'lemari.required' => 'Lemari harus diisi!',
-            'bagian.required' => 'Bagian harus dipilih!',
-            'rak.required' => 'Rak harus dipilih!',
+            'q' => 'nullable|string|max:255',
+            'year' => 'nullable|integer|between:1000,9999',
+            'trash' => 'nullable|boolean',
         ]);
+        $trash = $request->boolean('trash');
+        $query = Document::where('category', 'lpa');
+        if ($trash) {
+            abort_unless($request->user()->role === 'admin', 403);
+            $query->onlyTrashed();
+        }
+        if ($request->filled('q')) {
+            $term = '%'.$request->input('q').'%';
+            $query->where(fn ($q) => $q->where('number', 'like', $term)->orWhere('title', 'like', $term));
+        }
+        if ($request->filled('year')) {
+            $query->where('year', $request->input('year'));
+        }
+        $documents = $query->orderByDesc('id')->paginate(10)->withQueryString();
 
-        // Membuat instansi BukuTanah baru dan menyimpan data
-        $bukutanah = new BukuTanah;
-        $bukutanah->nomor_tanah = $request->nomor_tanah;
-        $bukutanah->hak_id = $request->hak_id;
-        $bukutanah->wilayah_id = $request->wilayah_id;
-        $bukutanah->tahun = $request->tahun;
-        $bukutanah->ruang = $request->ruang;
-        $bukutanah->lemari = $request->lemari;
-        $bukutanah->bagian = $request->bagian;
-        $bukutanah->rak = $request->rak;
-        $bukutanah->save(); // Menyimpan data Buku Tanah ke database
-
-        // Redirect ke halaman daftar Buku Tanah dengan pesan sukses
-        return redirect('panel/bukutanah')->with('success', "Data Buku Tanah berhasil dibuat!");
+        return view('panel.lpa.list', compact('documents', 'trash'));
     }
 
-    /**
-     * Menampilkan form untuk mengedit data Buku Tanah
-     */
-    public function edit($id)
+    public function create()
     {
-        // Mengambil data Buku Tanah berdasarkan ID
-        $data['getRecord'] = BukuTanah::findOrFail($id);
-        // Mengambil data wilayah untuk dropdown
-        $data['wilayah'] = $this->baseController->getWilayah();
-        // Mengambil data hak untuk dropdown
-        $data['hak'] = $this->baseController->getHak();
-        
-        // Menampilkan form edit Buku Tanah dengan data yang sudah ada
-        return view('panel.bukutanah.edit', $data);
+        $this->authorizeAction('create');
+
+        return view('panel.lpa.form', ['document' => new Document]);
     }
 
-    /**
-     * Mengupdate data Buku Tanah
-     */
-    public function update($id, Request $request)
+    public function edit(int $id)
     {
-        $request->validate([
-            'nomor_tanah' => 'required|numeric|unique:buku_tanahs,nomor_tanah,' . $id, // Tambahkan pengecualian untuk ID yang sedang diedit
-            'hak_id' => 'required',
-            'wilayah_id' => 'required',
-            'tahun' => 'required|numeric',
-            'ruang' => 'required|regex:/^[a-zA-Z\s]+$/',
-            'lemari' => 'required',
-            'bagian' => 'required',
-            'rak' => 'required',
-        ],[
-            'nomor_tanah.required' => "Nomor Urut harus diisi!",
-            'nomor_tanah.unique' => 'Nomor Urut sudah terdaftar!',
-            'nomor_tanah.numeric' => 'Inputan harus dalam bentuk angka!',
-            'hak_id.required' => 'Jenis Hak harus dipilih!',
-            'wilayah_id.required' => 'Wilayah harus dipilih!',
-            'tahun.required' => 'Tahun harus diisi!',
-            'tahun.numeric' => 'Inputan harus dalam bentuk angka!',
-            'ruang.required' => 'Ruang harus diisi!',
-            'ruang.regex' => 'Inputan harus dalam bentuk huruf!',
-            'lemari.required' => 'Lemari harus diisi!',
-            'bagian.required' => 'Bagian harus dipilih!',
-            'rak.required' => 'Rak harus dipilih!',
+        return view('panel.lpa.form', ['document' => $this->find($id, 'update')]);
+    }
+
+    public function show(int $id)
+    {
+        $document = $this->find($id, 'view');
+        Activity::record('archive.view', $id, 'success', 'lpa');
+
+        return view('panel.lpa.show', compact('document'));
+    }
+
+    public function save(Request $request, ?int $id = null)
+    {
+        if ($id === null) {
+            $this->authorizeAction('create');
+        } else {
+            $this->find($id, 'update');
+        }
+        $action = $id === null ? 'archive.upload' : 'archive.update';
+        $path = null;
+        $disk = Storage::disk('archives');
+        try {
+            $fields = $request->validate([
+                'title' => 'required|string|max:255',
+                'document_date' => 'required|date_format:Y-m-d|after_or_equal:1000-01-01',
+                'year' => 'required|integer|between:1000,9999',
+                'number' => ['required', 'string', 'max:150', Rule::unique('documents')
+                    ->where('category', 'lpa')->where('year', (int) $request->input('year'))->ignore($id)],
+                'pdf' => [$id === null ? 'required' : 'nullable', 'file', 'max:10240', 'mimes:pdf', 'extensions:pdf'],
+            ], ['number.unique' => 'Nomor LPA sudah digunakan pada tahun ini, termasuk di arsip terhapus.',
+                'pdf.max' => 'Ukuran PDF maksimal 10 MB.']);
+            unset($fields['pdf']);
+            if ($file = $request->file('pdf')) {
+                $name = $file->getClientOriginalName();
+                if (mb_strlen($name) > 255 || preg_match('/[[:cntrl:]]/', $name)
+                    || file_get_contents($file->getRealPath(), false, null, 0, 5) !== '%PDF-'
+                    || !str_contains(file_get_contents($file->getRealPath(), false, null, -min(1024, $file->getSize())), '%%EOF')) {
+                    throw ValidationException::withMessages(['pdf' => 'Periksa nama dan isi berkas PDF.']);
+                }
+                $filename = Str::uuid().'.pdf';
+                $path = 'lpa/'.$filename;
+                if (!$disk->putFileAs('lpa', $file, $filename)) {
+                    throw new \RuntimeException('Gagal menyimpan PDF.');
+                }
+                $fields += ['path' => $path, 'original_name' => $name, 'mime_type' => 'application/pdf', 'size' => $file->getSize()];
+            }
+            $document = DB::transaction(function () use ($id, $fields, $action) {
+                $document = $id === null ? new Document : Document::where('category', 'lpa')->lockForUpdate()->findOrFail($id);
+                if ($id === null) {
+                    $document->category = 'lpa';
+                    $document->uploaded_by = auth()->id();
+                } elseif (isset($fields['path'])) {
+                    DB::table('document_revisions')->insert([
+                        'document_id' => $id, 'path' => $document->path,
+                        'original_name' => $document->original_name, 'replaced_by' => auth()->id(),
+                    ]);
+                }
+                $document->forceFill($fields)->save();
+                Activity::record($action, $document->id, 'success', 'lpa');
+
+                return $document;
+            });
+        } catch (Throwable $error) {
+            if ($path !== null) {
+                $disk->delete($path);
+            }
+            Activity::record($action, $id, 'failed', 'lpa');
+            if ($error instanceof UniqueConstraintViolationException) {
+                throw ValidationException::withMessages(['number' => 'Nomor LPA sudah digunakan pada tahun ini.']);
+            }
+            if ($error instanceof \League\Flysystem\FilesystemException) {
+                report($error);
+                throw ValidationException::withMessages(['pdf' => 'Penyimpanan gagal. Silakan coba kembali.']);
+            }
+            throw $error;
+        }
+
+        $target = $request->user()->can('view', $document)
+            ? route('archives.lpa.show', $document->id) : route('archives.lpa.create');
+
+        return redirect($target)->with('success', 'Arsip LPA berhasil disimpan.');
+    }
+
+    public function download(int $id)
+    {
+        $document = $this->find($id, 'download');
+        $disk = Storage::disk('archives');
+        if (!$disk->exists($document->path)) {
+            Activity::record('archive.download', $id, 'failed', 'lpa');
+            abort(404);
+        }
+        Activity::record('archive.download', $id, 'success', 'lpa');
+
+        return $disk->download($document->path, $document->original_name, [
+            'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store',
         ]);
-
-        // Mengambil data Buku Tanah berdasarkan ID
-        $bukutanah = BukuTanah::findOrFail($id);
-        
-        // Mengupdate data Buku Tanah dengan input dari form
-        $bukutanah->nomor_tanah = $request->nomor_tanah;
-        $bukutanah->hak_id = $request->hak_id;
-        $bukutanah->wilayah_id = $request->wilayah_id;
-        $bukutanah->tahun = $request->tahun;
-        $bukutanah->ruang = $request->ruang;
-        $bukutanah->lemari = $request->lemari;
-        $bukutanah->bagian = $request->bagian;
-        $bukutanah->rak = $request->rak;
-        $bukutanah->save(); // Menyimpan perubahan ke database
-
-        // Redirect ke halaman daftar Buku Tanah dengan pesan sukses
-        return redirect('panel/bukutanah')->with('success', "Data Buku Tanah berhasil diupdate!");
     }
 
-
-    /**
-     * Menghapus data Buku Tanah
-     */
-    public function delete($id)
+    public function destroy(int $id)
     {
-        $bukutanah = BukuTanah::findOrFail($id); // Temukan Buku Tanah berdasarkan ID
-        $bukutanah->delete(); // Hapus Buku Tanah
+        return $this->changeStatus($id, 'delete');
     }
 
+    public function restore(int $id)
+    {
+        return $this->changeStatus($id, 'restore');
+    }
+
+    private function changeStatus(int $id, string $action)
+    {
+        $document = $this->find($id, $action);
+        DB::transaction(function () use ($document, $action) {
+            $document->$action();
+            Activity::record("archive.$action", $document->id, 'success', 'lpa');
+        });
+
+        return redirect()->route('archives.lpa.index')->with('success',
+            $action === 'delete' ? 'LPA dipindahkan ke arsip terhapus.' : 'LPA berhasil dipulihkan.');
+    }
 }

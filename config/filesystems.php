@@ -29,6 +29,12 @@ return [
     */
 
     'disks' => [
+        'archives' => [
+            'driver' => 'local',
+            'root' => storage_path('app/archives'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
 
         'local' => [
             'driver' => 'local',

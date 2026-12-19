@@ -16,6 +16,8 @@
               <i class="bi bi-book"></i><span>{{ $label }}</span>
             </a>
           </li>
+        @elseif(Route::has("archives.$category.create") && auth()->user()->can('create', [\App\Models\Document::class, $category]))
+          <li class="nav-item"><a class="nav-link" href="{{ route("archives.$category.create") }}">Unggah {{ $label }}</a></li>
         @endif
       @endforeach
 

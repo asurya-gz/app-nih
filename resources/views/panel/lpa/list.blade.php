@@ -1,152 +1,52 @@
 @extends('panel.layouts.app')
-
-@section('title', 'Buku Tanah | ARCHIVIO')
-
+@section('title', 'Arsip LPA | FILEA')
 @section('content')
-
-<div class="pagetitle">
-    <h1>Pencarian Buku Tanah</h1>
-</div>
-
-<section class="section">
-    <div class="row">
-
-        <div class="col-lg-12">
-            @include('_message')
-
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h5 class="card-title">List Buku Tanah</h5>
-                            <form action="{{ url('panel/bukutanah') }}" method="GET" class="d-flex" style="margin-top: 10px;">
-                                <!-- Kolom pencarian dengan lebar terbatas -->
-                                <input type="text" name="search" class="form-control form-control-sm" placeholder="Cari" value="{{ request('search') }}" style="max-width: 230px;" onkeydown="if(event.key === 'Enter'){this.form.submit();}">
-                            </form>
-                        </div>
-                        <div class="col-md-6" style="text-align: right;">
-                            @if(auth()->user()->permissions->contains('id', 11)) <!-- ID 10 untuk tambah Buku Tanah -->
-                            <a class="btn btn-primary" style="margin-top: 10px;" href="{{ url('panel/bukutanah/add') }}">Tambah Data</a>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- Table with stripped rows -->
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th scope="col">Nomor Urut Tanah</th>
-                                <th scope="col">Jenis Hak</th>
-                                <th scope="col">Wilayah</th>
-                                <th scope="col">Tahun</th>
-                                <th scope="col">Ruang</th>
-                                <th scope="col">Lemari</th>
-                                <th scope="col">Bagian</th>
-                                <th scope="col">Rak</th>
-                                @if(auth()->user()->permissions->contains('id', 11))
-                                <th scope="col">Aksi</th>
-                                @endif
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($getRecord as $value)
-                            <tr>
-                                <td>{{ $value->nomor_tanah }}</td>
-                                <td>{{ $value->hak ? $value->hak->jenis_hak : 'Tidak ada Jenis Hak' }}</td>
-                                <td>{{ $value->wilayah ? $value->wilayah->nama : 'Tidak ada Wilayah' }}</td>
-                                <td>{{ $value->tahun }}</td>
-                                <td>{{ $value->ruang }}</td>
-                                <td>{{ $value->lemari }}</td>
-                                <td>{{ $value->bagian_name }}</td>
-                                <td>{{ $value->rak_name }}</td>
-                                <td>
-                                    @if(auth()->user()->permissions->contains('id', 11))
-                                    <a href="{{ url('panel/bukutanah/edit/'.$value->id) }}" class="btn btn-primary btn-sm">Edit</a>
-                                    @endif
-
-                                    @if(auth()->user()->permissions->contains('id', 11))
-                                    <!-- Tombol Hapus yang membuka modal -->
-                                    <button type="button" class="btn btn-danger btn-sm btn-delete" data-id="{{ $value->id }}" data-name="{{ $value->nomor_tanah }}">
-                                        Hapus
-                                    </button> 
-                                    @endif
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>                                        
-                    </table>
-                    <div class="d-flex justify-content-center">
-                        {{ $getRecord->links('pagination::bootstrap-4') }}
-                    </div>  
-                    <!-- End Table with stripped rows -->
-
-                </div>
-            </div>
-
-        </div>
+<div class="pagetitle d-flex flex-wrap justify-content-between gap-2">
+    <h1>{{ $trash ? 'LPA terhapus' : 'Laporan Penilaian Aset' }}</h1>
+    <div>
+        @if(auth()->user()->role === 'admin')
+            <a class="btn btn-outline-secondary" href="{{ route('archives.lpa.index', $trash ? [] : ['trash' => 1]) }}">{{ $trash ? 'Arsip aktif' : 'Arsip terhapus' }}</a>
+        @endif
+        @can('create', [\App\Models\Document::class, 'lpa'])
+            <a class="btn btn-primary" href="{{ route('archives.lpa.create') }}">Unggah LPA</a>
+        @endcan
     </div>
-</section>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // Menambahkan event listener untuk setiap tombol Hapus
-        const deleteButtons = document.querySelectorAll('.btn-delete');
-  
-        deleteButtons.forEach(button => {
-            button.addEventListener('click', function () {
-                const bukutanahId = this.getAttribute('data-id'); // Ambil ID user dari atribut data-id
-                const bukutanahNomor = this.getAttribute('data-nomor_tanah'); // Ambil nama user dari atribut data-name
-  
-                // Menampilkan SweetAlert2 untuk konfirmasi
-                Swal.fire({
-                    title: 'Yakin ingin menghapus?',
-                    text: `Anda akan menghapus data. Data tidak dapat dikembalikan setelah dihapus!`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Ya, hapus!',
-                    cancelButtonText: 'Batal'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Jika user mengonfirmasi, kirimkan permintaan DELETE menggunakan fetch
-                        fetch(`/panel/bukutanah/delete/${bukutanahId}`, {
-                            method: 'DELETE',
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}', // Pastikan CSRF token disertakan
-                            }
-                        })
-                        .then(response => {
-                            if (response.ok) {
-                                Swal.fire('Dihapus!', 'Data telah dihapus.', 'success')
-                                    .then(() => {
-                                        window.location.reload(); // Refresh halaman setelah penghapusan
-                                    });
-                            } else {
-                                Swal.fire('Gagal!', 'Terjadi kesalahan saat menghapus data.', 'error');
-                            }
-                        })
-                        .catch(error => {
-                            Swal.fire('Gagal!', 'Terjadi kesalahan saat menghapus data.', 'error');
-                        });
-                    }
-                });
-            });
-        });
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-    // Mendapatkan input pencarian
-    const searchInput = document.getElementById('search-input');
-
-    // Menambahkan event listener untuk menangani tombol Enter
-    searchInput.addEventListener('keydown', function(event) {
-      // Jika tombol yang ditekan adalah Enter
-      if (event.key === 'Enter') {
-        this.form.submit();  // Submit form secara otomatis
-      }
-    });
-  });
-</script>
-
+</div>
+@include('panel.lpa.notices')
+<div class="card card-body pt-4">
+    <form class="row g-2 mb-3" method="get">
+        @if($trash)<input type="hidden" name="trash" value="1">@endif
+        <div class="col-md-6"><input class="form-control" name="q" aria-label="Nomor atau judul" placeholder="Nomor atau judul LPA" value="{{ request('q') }}"></div>
+        <div class="col-md-2"><input class="form-control" type="number" name="year" aria-label="Tahun" placeholder="Tahun" min="1000" max="9999" value="{{ request('year') }}"></div>
+        <div class="col"><button class="btn btn-primary">Cari</button>
+            <a class="btn btn-light" href="{{ route('archives.lpa.index', $trash ? ['trash'=>1] : []) }}">Reset</a>
+        </div>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Nomor</th><th>Judul</th><th>Tahun</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+            <tbody>
+            @forelse($documents as $document)
+                <tr>
+                    <td>{{ $document->number }}</td><td>{{ $document->title }}</td>
+                    <td>{{ $document->year }}</td><td>{{ $document->document_date }}</td>
+                    <td>
+                    @if($trash)
+                        <form method="post" action="{{ route('archives.lpa.restore', $document->id) }}">
+                            @csrf
+                            <button class="btn btn-sm btn-outline-primary">Pulihkan</button>
+                        </form>
+                    @else
+                        <a href="{{ route('archives.lpa.show', $document->id) }}">Detail</a>
+                    @endif
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="5" class="text-center py-4">Tidak ada arsip LPA yang ditemukan.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+    {{ $documents->links('pagination::bootstrap-5') }}
+</div>
 @endsection
