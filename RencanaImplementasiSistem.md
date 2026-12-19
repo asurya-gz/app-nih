@@ -8,11 +8,11 @@
 
 ## Progres dan panduan melanjutkan sesi
 
-**Pembaruan terakhir** 19 Desember 2026
+**Pembaruan terakhir** 20 Desember 2026
 
-**Posisi saat ini** Fase 2 selesai. Rilis demo terverifikasi. 32 dari 34 tugas selesai. HTTPS pada F7.2 dan pengamanan F1.2 ditunda atas keputusan pemilik.
+**Posisi saat ini** Fase 8 selesai. 42 dari 44 tugas selesai. HTTPS pada F7.2 dan pengamanan F1.2 ditunda atas keputusan pemilik.
 
-**Mulai dari sini** Gunakan [PDF ICONIX](docs/FILEA-ICONIX.pdf) dan [20 diagram SVG](docs/FILEA-Diagram.zip) untuk penyusunan laporan. Dokumen Word belum diubah. Untuk penggunaan bersama, lanjutkan F1.2 dan F7.2 hanya setelah keputusan baru dari pemilik.
+**Mulai dari sini** Fase 9 yang diusulkan adalah penyusunan Bab IV dan V. Gunakan [bukti tampilan terbaru](docs/TampilanFase8.md), [PDF ICONIX](docs/FILEA-ICONIX.pdf) dan [20 diagram SVG](docs/FILEA-Diagram.zip) untuk penyusunan laporan. Dokumen Word belum diubah. Untuk penggunaan bersama, lanjutkan F1.2 dan F7.2 hanya setelah keputusan baru dari pemilik.
 
 ### Catatan serah terima
 
@@ -91,6 +91,19 @@ Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/a
 - [x] F7.3 Terapkan rilis di VPS, cocokkan data dan berkas, lalu uji login kedua peran, dashboard, unggah, unduh, dan penolakan akses.
 - [x] F7.4 Catat hasil penerimaan teknis, versi rilis, panduan pengguna, serta bukti untuk Bab IV dan V. Persetujuan KJPP belum diperoleh.
 
+### Fase 8 — Antarmuka dan demonstrasi
+
+- [x] F8.1 Formulir masuk dengan kontrol visibilitas sandi.
+- [x] F8.2 Navigasi samping dan profil menurut peran.
+- [x] F8.3 Grafik arsip aktif berdasarkan bulan unggah dalam WIB selama enam bulan.
+- [x] F8.4 Tabel, jumlah hasil, pencarian dan filter.
+- [x] F8.5 Pratinjau PDF privat memakai izin unduh.
+- [x] F8.6 Unggah tarik-lepas dengan validasi.
+- [x] F8.7 Notifikasi dan dialog konfirmasi.
+- [x] F8.8 Uji tampilan desktop serta ponsel.
+- [x] F8.9 Seeder 48 PDF khusus lingkungan demo.
+- [x] F8.10 Logo dan ilustrasi FILEA.
+
 ### Jurnal sesi
 
 | Tanggal | Tugas dan hasil | Bukti atau hambatan | Langkah berikutnya |
@@ -104,6 +117,7 @@ Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/a
 | 19 Des 2026 | F6.1–F6.4 selesai | Kandidat d792338 lulus U01–U12, 11 tes PHPUnit dan 207 pemeriksaan. Pemulihan simulasi berhasil. [Bukti](docs/PengujianFase6.md) | F7.1 Verifikasi cadangan rilis. |
 | 19 Des 2026 | F7.1, F7.3, F7.4 selesai untuk rilis demo | Versi 078ff75. Cadangan MySQL dan penyimpanan dipulihkan terpisah. Dua peran diuji di salinan rilis. Admin dan tamu diuji di VPS aktif. [Bukti](docs/RilisFase7.md) | F7.2 dan F1.2 menunggu keputusan pemilik. Fase 2 untuk laporan. |
 | 19 Des 2026 | F2.1–F2.4 selesai | [Sembilan use case dan 18 diagram interaksi](docs/ICONIX.md), [diagram kelas, ERD dan kamus data](docs/DesainData.md). Seluruh diagram dirender dan 20 SVG lolos pemeriksaan XML. | Sisipkan diagram yang relevan ketika menyusun laporan. F1.2 dan F7.2 tetap ditunda. |
+| 20 Des 2026 | F8.1–F8.10 selesai | Kode 5d3c66d. PHPUnit 11 tes, 215 pemeriksaan lulus. Chromium menguji enam layar pada dua ukuran dan interaksi unggahan. [Bukti](docs/TampilanFase8.md) | Fase 9 diusulkan untuk Bab IV dan V. F1.2 dan F7.2 tetap ditunda. |
 
 **Contoh perintah untuk sesi baru**
 
