@@ -10,9 +10,9 @@
 
 **Pembaruan terakhir** 19 Desember 2026
 
-**Posisi saat ini** Rilis demo terverifikasi. F7.1, F7.3 dan dokumentasi teknis F7.4 selesai. HTTPS pada F7.2 dan pengamanan F1.2 ditunda atas keputusan pemilik.
+**Posisi saat ini** Fase 2 selesai. Rilis demo terverifikasi. 32 dari 34 tugas selesai. HTTPS pada F7.2 dan pengamanan F1.2 ditunda atas keputusan pemilik.
 
-**Mulai dari sini** F2.1 dokumentasi ICONIX ketika pemilik siap melanjutkan laporan. Untuk penggunaan bersama, selesaikan F1.2 dan F7.2 setelah ada keputusan baru. Lihat [catatan rilis](docs/RilisFase7.md) dan [panduan pengguna](docs/PanduanPengguna.md).
+**Mulai dari sini** Gunakan [PDF ICONIX](docs/FILEA-ICONIX.pdf) dan [20 diagram SVG](docs/FILEA-Diagram.zip) untuk penyusunan laporan. Dokumen Word belum diubah. Untuk penggunaan bersama, lanjutkan F1.2 dan F7.2 hanya setelah keputusan baru dari pemilik.
 
 ### Catatan serah terima
 
@@ -44,12 +44,12 @@
 - [x] F1.4 Catat aturan prototipe yang disetujui di bagian 8. Rincian khusus KJPP tetap perlu divalidasi sebelum penggunaan operasional.
 - [x] F1.5 Susun model domain, sketsa layar, dan use case beserta alur gagal untuk kedua peran.
 
-### Fase 2 (ditunda) — Analisis dan desain ICONIX (minggu 3–4)
+### Fase 2 — Analisis dan desain ICONIX (minggu 3–4)
 
-- [ ] F2.1 Buat robustness diagram untuk use case pada bagian 5.
-- [ ] F2.2 Buat sequence diagram untuk alur berhasil, akses ditolak, nomor ganda, dan kegagalan unggah.
-- [ ] F2.3 Susun class diagram, relasi tabel, kamus data, dan pemetaan data lama ke MySQL.
-- [ ] F2.4 Hubungkan tiap use case dengan diagram dan ID pengujian pada bagian 6. Periksa apakah semua kebutuhan sudah tercakup.
+- [x] F2.1 Buat robustness diagram untuk use case pada bagian 5.
+- [x] F2.2 Buat sequence diagram untuk alur berhasil, akses ditolak, nomor ganda, dan kegagalan unggah.
+- [x] F2.3 Susun class diagram, relasi tabel, kamus data, dan pemetaan data lama ke MySQL.
+- [x] F2.4 Hubungkan tiap use case dengan diagram dan ID pengujian pada bagian 6. Periksa apakah semua kebutuhan sudah tercakup.
 
 ### Fase 3 — Database, pengguna, dan izin (minggu 5–6)
 
@@ -103,6 +103,7 @@ Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/a
 | 19 Des 2026 | F5.1–F5.4 selesai | Commit 88704f0, MySQL terpisah, 11 tes dan 207 pemeriksaan lulus. VPS memberi HTTP 200 pada dashboard, ketiga daftar, formulir BAP dan Proposal serta log admin. Tamu pada log diarahkan ke login. | F6.1 Data simulasi untuk pengujian penerimaan. |
 | 19 Des 2026 | F6.1–F6.4 selesai | Kandidat d792338 lulus U01–U12, 11 tes PHPUnit dan 207 pemeriksaan. Pemulihan simulasi berhasil. [Bukti](docs/PengujianFase6.md) | F7.1 Verifikasi cadangan rilis. |
 | 19 Des 2026 | F7.1, F7.3, F7.4 selesai untuk rilis demo | Versi 078ff75. Cadangan MySQL dan penyimpanan dipulihkan terpisah. Dua peran diuji di salinan rilis. Admin dan tamu diuji di VPS aktif. [Bukti](docs/RilisFase7.md) | F7.2 dan F1.2 menunggu keputusan pemilik. Fase 2 untuk laporan. |
+| 19 Des 2026 | F2.1–F2.4 selesai | [Sembilan use case dan 18 diagram interaksi](docs/ICONIX.md), [diagram kelas, ERD dan kamus data](docs/DesainData.md). Seluruh diagram dirender dan 20 SVG lolos pemeriksaan XML. | Sisipkan diagram yang relevan ketika menyusun laporan. F1.2 dan F7.2 tetap ditunda. |
 
 **Contoh perintah untuk sesi baru**
 
