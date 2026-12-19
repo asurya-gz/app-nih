@@ -9,41 +9,15 @@
         </a>
       </li>
 
-      @if(auth()->user()->permissions->pluck('id')->intersect([0, 1, 2])->isNotEmpty())
-        <li class="nav-heading">Pencarian</li>
-      @endif
-
-
-      <!-- LPA -->
-      @if(auth()->user()->permissions->contains('id', 0))
-      <li class="nav-item">
-        <a class="nav-link @if(Request::segment(2) != 'lpa') collapsed @endif " href="{{ url('panel/lpa') }}">
-          <i class="bi bi-book"></i>
-          <span>LPA</span>
-        </a>
-      </li>
-      @endif
-
-      <!-- BAP -->
-      @if(auth()->user()->permissions->contains('id', 1))
-      <li class="nav-item">
-        <a class="nav-link @if(Request::segment(2) != 'bap') collapsed @endif " href="{{ url('panel/bap') }}">
-          <i class="bi bi-book"></i>
-          <span>BAP</span>
-        </a>
-      </li>
-      @endif
-
-      <!-- Proposal -->
-      @if(auth()->user()->permissions->contains('id', 2))
-      <li class="nav-item">
-        <a class="nav-link @if(Request::segment(2) != 'proposal') collapsed @endif " href="{{ url('panel/proposal') }}">
-          <i class="bi bi-book"></i>
-          <span>Proposal</span>
-        </a>
-      </li>
-      @endif
-
+      @foreach(\App\Models\Document::CATEGORIES as $category => $label)
+        @if(Route::has("archives.$category.index") && auth()->user()->can('viewAny', [\App\Models\Document::class, $category]))
+          <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs("archives.$category.*") ? '' : 'collapsed' }}" href="{{ route("archives.$category.index") }}">
+              <i class="bi bi-book"></i><span>{{ $label }}</span>
+            </a>
+          </li>
+        @endif
+      @endforeach
 
       @if(auth()->user()->role === 'admin')
         <li class="nav-heading">Pengaturan</li>

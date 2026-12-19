@@ -2,97 +2,128 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use App\Models\Permission;
-use App\Models\PermissionUser;
+use App\Models\User;
+use App\Support\Activity;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
     public function list(Request $request)
-{
-    // Ambil parameter pencarian dari query string
-    $search = $request->get('search');
-
-    if ($search) {
-        $getRecord = User::where('nama', 'like', "%$search%")
-                         ->orWhere('email', 'like', "%$search%")
-                         ->paginate(5); // Gunakan paginate untuk pencarian
-    } else {
-        $getRecord = User::where('nama', '!=', 'Admin')->paginate(5); // Tetap gunakan paginate kalau tidak ada pencarian
-    }
-    
-
-    $data['getRecord'] = $getRecord;
-    return view('panel.user.list', $data);
-}
-
-
-    public function add() 
     {
-        $getPermission = Permission::getRecord();
-        $data['getPermission'] = $getPermission;
+        $term = $request->string('search')->trim();
+        $getRecord = User::where('nama', 'like', "%$term%")
+            ->orWhere('email', 'like', "%$term%")
+            ->orderBy('nama')->paginate(10)->withQueryString();
 
-        return view('panel.user.add', $data);
+        return view('panel.user.list', compact('getRecord'));
+    }
+
+    public function add()
+    {
+        return $this->form(new User);
+    }
+
+    public function edit(int $id)
+    {
+        return $this->form(User::findOrFail($id));
+    }
+
+    private function form(User $account)
+    {
+        return view('panel.user.form', [
+            'account' => $account,
+            'groups' => Permission::getRecord(),
+            'selected' => $account->exists ? $account->permissions->modelKeys() : [],
+        ]);
     }
 
     public function insert(Request $request)
     {
-        $request->validate([
-            'nama' => 'required',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required',
-        ],[
-            'nama.required' => "Nama harus diisi!",
-            'email.required' => 'Email harus diisi!',
-            'email.email' => 'Format Email Salah!',
-            'email.unique' => 'Email sudah terdaftar!',
-            'password.required' => 'Password harus diisi!'
+        return $this->saveAccount($request, new User);
+    }
+
+    public function update(int $id, Request $request)
+    {
+        return $this->saveAccount($request, User::findOrFail($id));
+    }
+
+    public function delete(int $id)
+    {
+        return DB::transaction(function () use ($id) {
+            $account = $this->lockAccount($id, false);
+            $account->is_active = false;
+            $account->save();
+            $this->revokeSessions($account);
+            Activity::record('account.deactivated', $id);
+
+            return redirect('panel/user')->with('success', 'Akun dinonaktifkan.');
+        });
+    }
+
+    private function saveAccount(Request $request, User $account)
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($account)],
+            'password' => [$account->exists ? 'nullable' : 'required', 'string', 'min:8', 'max:72'],
+            'role' => ['required', Rule::in(['admin', 'karyawan'])],
+            'is_active' => ['required', 'boolean'],
+            'permission_id' => ['sometimes', 'array'],
+            'permission_id.*' => ['integer', 'distinct', 'exists:permission,id'],
         ]);
 
-        $user = new User;
-        $user->nama = $request->nama;
-        $user->email = $request->email;
-        $user->password = Hash::make($request->password);
-        $user->role = 'pegawai';
-        $user->save();
+        return DB::transaction(function () use ($data, $account) {
+            $editing = $account->exists;
+            if ($editing) {
+                $account = $this->lockAccount($account->id, $data['role'] === 'admin' && $data['is_active']);
+            }
+            $account->fill(collect($data)->only(['nama', 'email', 'role'])->all());
+            $account->is_active = $data['is_active'];
+            if ($account->isDirty('email')) {
+                $account->email_verified_at = null;
+            }
+            if (!empty($data['password'])) {
+                $account->password = $data['password'];
+            }
+            $account->save();
+            $changes = $account->permissions()->sync($account->role === 'admin' ? [] : ($data['permission_id'] ?? []));
+            Activity::record($editing ? 'account.updated' : 'account.created', $account->id);
+            if ($changes['attached'] || $changes['detached'] || $account->wasChanged('role')) {
+                Activity::record('permissions.updated', $account->id);
+            }
+            if ($editing && (!$account->is_active || $account->wasChanged(['password', 'role']))) {
+                $this->revokeSessions($account);
+            }
 
-        PermissionUser::InsertUpdateRecord($request->permission_id, $user->id);
-
-        return redirect('panel/user')->with('success', "Akun berhasil dibuat!");
+            return redirect('panel/user')->with('success', 'Akun berhasil disimpan.');
+        });
     }
 
-    public function edit($id)
+    private function lockAccount(int $id, bool $remainsAdmin): User
     {
-        $data['getRecord'] = User::getSingle($id);
-        $data['getPermission'] = Permission::getRecord();
-        $data['getUserPermission'] = PermissionUser::getUserPermission($id);
-
-
-        return view('panel.user.edit', $data);
-    }
-
-    public function update($id, Request $request)
-    {
-        $user = User::getSingle($id);
-        $user->nama = $request->nama;
-        $user->email = $request->email;
-        if(!empty($request->password))
-        {
-            $user->password = Hash::make($request->password);
+        $admins = User::where('role', 'admin')->where('is_active', true)->lockForUpdate()->get();
+        $account = User::lockForUpdate()->findOrFail($id);
+        if (!$remainsAdmin && $admins->count() === 1 && $admins->contains($account)) {
+            throw ValidationException::withMessages(['role' => 'Minimal satu admin harus tetap aktif.']);
         }
-        $user->save();
 
-        PermissionUser::InsertUpdateRecord($request->permission_id, $user->id);
-
-        return redirect('panel/user')->with('success', "Data akun berhasil diupdate!");
+        return $account;
     }
 
-    public function delete($id)
+    private function revokeSessions(User $account): void
     {
-        $user = User::findOrFail($id); // Temukan user berdasarkan ID
-        $user->delete(); // Hapus user
+        $account->forceFill(['remember_token' => null])->save();
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table'))->where('user_id', $account->id)->delete();
+        }
+        if (auth()->id() === $account->id) {
+            auth()->logout();
+            request()->session()->invalidate();
+            request()->session()->regenerateToken();
+        }
     }
 }

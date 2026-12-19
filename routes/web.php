@@ -6,7 +6,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\LPAController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Middleware\AdminUserMiddleware;
-use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\EnsureActiveAccount;
 
 // Route default
 Route::get('/', function () {
@@ -16,10 +16,10 @@ Route::get('/', function () {
 // Auth routes
 Route::get('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/login', [AuthController::class, 'auth_login'])->name('auth.login');
-Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Dashboard
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', EnsureActiveAccount::class])->group(function () {
     Route::get('panel/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 });
 
@@ -63,7 +63,7 @@ Route::middleware(['auth'])->group(function () {
 //     Route::delete('panel/gambarukur/delete/{id}', [GambarUkurController::class, 'delete'])->name('gambarukur.delete');
 // });
 
-Route::middleware(['auth', AdminUserMiddleware::class])->group(function () {
+Route::middleware(['auth', EnsureActiveAccount::class, AdminUserMiddleware::class])->group(function () {
     Route::get('panel/user', [UserController::class, 'list']);
     Route::get('panel/user/add', [UserController::class, 'add']);
     Route::post('panel/user/add', [UserController::class, 'insert']);

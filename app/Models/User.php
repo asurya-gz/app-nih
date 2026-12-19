@@ -17,8 +17,10 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
+    protected $attributes = ['is_active' => true];
+
     protected $fillable = [
-        'name',
+        'nama',
         'email',
         'password',
         'role'
@@ -44,6 +46,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -63,11 +66,13 @@ class User extends Authenticatable
         return $this->belongsToMany(Permission::class, 'permission_user', 'user_id', 'permission_id');
     }
 
-    // Fungsi untuk mengecek apakah user memiliki permission tertentu
-    public function hasPermissionTo($permissionId)
+    public function hasArchiveAccess(string $category, string $action): bool
     {
-        // Cek apakah permission dengan ID tersebut ada di dalam permissions yang dimiliki user
-        return $this->permissions->contains('id', $permissionId);
-    }
+        if (!$this->is_active || !isset(Document::CATEGORIES[$category], Document::ACTIONS[$action])) {
+            return false;
+        }
 
+        return $this->role === 'admin'
+            || ($this->role === 'karyawan' && $this->permissions()->where('slug', "$category.$action")->exists());
+    }
 }

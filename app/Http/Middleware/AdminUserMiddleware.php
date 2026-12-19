@@ -15,7 +15,10 @@ class AdminUserMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->role === 'admin', 403);
+        if ($request->user()?->role !== 'admin') {
+            \App\Support\Activity::record('account.denied', null, 'denied');
+            abort(403);
+        }
 
         return $next($request);
     }
