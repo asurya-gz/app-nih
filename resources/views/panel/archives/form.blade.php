@@ -1,14 +1,14 @@
 @extends('panel.layouts.app')
-@section('title', 'Formulir LPA | FILEA')
+@section('title', "Formulir $archiveLabel | FILEA")
 @section('content')
-<div class="pagetitle"><h1>{{ $document->exists ? 'Ubah LPA' : 'Unggah LPA' }}</h1></div>
-@include('panel.lpa.notices')
-<form action="{{ $document->exists ? route('archives.lpa.update', $document->id) : route('archives.lpa.store') }}"
+<div class="pagetitle"><h1>{{ $document->exists ? "Ubah $archiveLabel" : "Unggah $archiveLabel" }}</h1></div>
+@include('panel.archives.notices')
+<form action="{{ $document->exists ? route("archives.$archiveKey.update", $document->id) : route("archives.$archiveKey.store") }}"
       method="post" enctype="multipart/form-data" class="card card-body pt-4">
     @csrf
     @if($document->exists) @method('PUT') @endif
     <div class="row g-3">
-        <label class="col-md-6">Nomor LPA
+        <label class="col-md-6">Nomor {{ $archiveLabel }}
             <input class="form-control" name="number" maxlength="150" value="{{ old('number', $document->number) }}" required>
         </label>
         <label class="col-md-2">Tahun
@@ -27,8 +27,8 @@
             @endif
         </label>
         <div class="col-12">
-            <button class="btn btn-primary">Simpan LPA</button>
-            <a class="btn btn-light" href="{{ auth()->user()->can('viewAny', [\App\Models\Document::class, 'lpa']) ? route('archives.lpa.index') : route('dashboard') }}">Batal</a>
+            <button class="btn btn-primary">Simpan {{ $archiveLabel }}</button>
+            <a class="btn btn-light" href="{{ auth()->user()->can('viewAny', [\App\Models\Document::class, $archiveKey]) ? route("archives.$archiveKey.index") : route('dashboard') }}">Batal</a>
         </div>
     </div>
 </form>

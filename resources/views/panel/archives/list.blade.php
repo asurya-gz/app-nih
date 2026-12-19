@@ -1,25 +1,25 @@
 @extends('panel.layouts.app')
-@section('title', 'Arsip LPA | FILEA')
+@section('title', "Arsip $archiveLabel | FILEA")
 @section('content')
 <div class="pagetitle d-flex flex-wrap justify-content-between gap-2">
-    <h1>{{ $trash ? 'LPA terhapus' : 'Laporan Penilaian Aset' }}</h1>
+    <h1>{{ $trash ? "$archiveLabel terhapus" : $archiveTitle }}</h1>
     <div>
         @if(auth()->user()->role === 'admin')
-            <a class="btn btn-outline-secondary" href="{{ route('archives.lpa.index', $trash ? [] : ['trash' => 1]) }}">{{ $trash ? 'Arsip aktif' : 'Arsip terhapus' }}</a>
+            <a class="btn btn-outline-secondary" href="{{ route("archives.$archiveKey.index", $trash ? [] : ['trash' => 1]) }}">{{ $trash ? 'Arsip aktif' : 'Arsip terhapus' }}</a>
         @endif
-        @can('create', [\App\Models\Document::class, 'lpa'])
-            <a class="btn btn-primary" href="{{ route('archives.lpa.create') }}">Unggah LPA</a>
+        @can('create', [\App\Models\Document::class, $archiveKey])
+            <a class="btn btn-primary" href="{{ route("archives.$archiveKey.create") }}">Unggah {{ $archiveLabel }}</a>
         @endcan
     </div>
 </div>
-@include('panel.lpa.notices')
+@include('panel.archives.notices')
 <div class="card card-body pt-4">
     <form class="row g-2 mb-3" method="get">
         @if($trash)<input type="hidden" name="trash" value="1">@endif
-        <div class="col-md-6"><input class="form-control" name="q" aria-label="Nomor atau judul" placeholder="Nomor atau judul LPA" value="{{ request('q') }}"></div>
+        <div class="col-md-6"><input class="form-control" name="q" aria-label="Nomor atau judul" placeholder="Nomor atau judul {{ $archiveLabel }}" value="{{ request('q') }}"></div>
         <div class="col-md-2"><input class="form-control" type="number" name="year" aria-label="Tahun" placeholder="Tahun" min="1000" max="9999" value="{{ request('year') }}"></div>
         <div class="col"><button class="btn btn-primary">Cari</button>
-            <a class="btn btn-light" href="{{ route('archives.lpa.index', $trash ? ['trash'=>1] : []) }}">Reset</a>
+            <a class="btn btn-light" href="{{ route("archives.$archiveKey.index", $trash ? ['trash'=>1] : []) }}">Reset</a>
         </div>
     </form>
     <div class="table-responsive">
@@ -32,17 +32,17 @@
                     <td>{{ $document->year }}</td><td>{{ $document->document_date }}</td>
                     <td>
                     @if($trash)
-                        <form method="post" action="{{ route('archives.lpa.restore', $document->id) }}">
+                        <form method="post" action="{{ route("archives.$archiveKey.restore", $document->id) }}">
                             @csrf
                             <button class="btn btn-sm btn-outline-primary">Pulihkan</button>
                         </form>
                     @else
-                        <a href="{{ route('archives.lpa.show', $document->id) }}">Detail</a>
+                        <a href="{{ route("archives.$archiveKey.show", $document->id) }}">Detail</a>
                     @endif
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="text-center py-4">Tidak ada arsip LPA yang ditemukan.</td></tr>
+                <tr><td colspan="5" class="text-center py-4">Tidak ada arsip {{ $archiveLabel }} yang ditemukan.</td></tr>
             @endforelse
             </tbody>
         </table>

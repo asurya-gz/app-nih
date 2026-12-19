@@ -29,8 +29,12 @@
                 <span>Akun</span>
             </a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link {{ request()->routeIs('activity.index') ? '' : 'collapsed' }}" href="{{ route('activity.index') }}">
+            <i class="bi bi-clock-history"></i><span>Log Aktivitas</span>
+          </a>
+        </li>
       @endif
-
 
     </ul>
 

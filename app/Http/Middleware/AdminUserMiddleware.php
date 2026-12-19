@@ -16,7 +16,7 @@ class AdminUserMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user()?->role !== 'admin') {
-            \App\Support\Activity::record('account.denied', null, 'denied');
+            \App\Support\Activity::record($request->routeIs('activity.index') ? 'audit.denied' : 'account.denied', null, 'denied');
             abort(403);
         }
 
