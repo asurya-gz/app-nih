@@ -10,14 +10,14 @@
 
 **Pembaruan terakhir** 19 Desember 2026
 
-**Posisi saat ini** Fase 1 selesai untuk 4 dari 5 tugas. F1.2 ditunda atas keputusan pemilik.
+**Posisi saat ini** Fase 3 sudah diterapkan di MySQL VPS. F1.2 ditunda oleh pemilik. Fase 2 ditunda sampai fitur aplikasi selesai.
 
-**Mulai dari sini** Kerjakan F2.1 berdasarkan [model domain dan sembilan use case](docs/AnalisisKebutuhan.md). Jangan mengubah akses demo tanpa keputusan baru.
+**Mulai dari sini** Kerjakan F4.1 lalu F4.2 untuk LPA. Gunakan DocumentPolicy dan nama rute archives.lpa.index. Setelah unduhan tersedia, uji U04 lewat HTTP untuk menutup F3.5.
 
 ### Catatan serah terima
 
 - Proyek lokal menggunakan branch `main` dengan remote [asurya-gz/app-nih](https://github.com/asurya-gz/app-nih). Perubahan aplikasi F1.3 tersedia pada commit `42653e3`.
-- VPS menggunakan Nginx, PHP-FPM 8.4, dan SQLite. Periksa ulang kondisi aktual pada sesi baru.
+- VPS menggunakan Nginx, PHP-FPM 8.4, dan MySQL 8.0.46. SQLite hanya cadangan. Periksa ulang kondisi aktual pada sesi baru.
 - Dashboard pernah menghasilkan HTTP 500 karena tabel izin belum ada. Migrasi `2026_12_19_000000_create_permission_tables.php` sudah dijalankan di VPS. Login admin dan dashboard berhasil diuji melalui koneksi lokal VPS dengan hasil HTTP 200.
 - Migrasi izin identik di lokal dan VPS dan sudah masuk commit `42653e3`. Status migrasi di VPS adalah `Ran`.
 - Gunakan data simulasi saja. Jangan tulis kredensial di dokumen ini. F1.2 tetap menjadi prasyarat sebelum penggunaan bersama.
@@ -44,7 +44,7 @@
 - [x] F1.4 Catat aturan prototipe yang disetujui di bagian 8. Rincian khusus KJPP tetap perlu divalidasi sebelum penggunaan operasional.
 - [x] F1.5 Susun model domain, sketsa layar, dan use case beserta alur gagal untuk kedua peran.
 
-### Fase 2 — Analisis dan desain ICONIX (minggu 3–4)
+### Fase 2 (ditunda) — Analisis dan desain ICONIX (minggu 3–4)
 
 - [ ] F2.1 Buat robustness diagram untuk use case pada bagian 5.
 - [ ] F2.2 Buat sequence diagram untuk alur berhasil, akses ditolak, nomor ganda, dan kegagalan unggah.
@@ -53,11 +53,13 @@
 
 ### Fase 3 — Database, pengguna, dan izin (minggu 5–6)
 
-- [ ] F3.1 Siapkan MySQL khusus pengujian. Verifikasi migrasi dari database kosong dan kueri izin dalam mode ketat.
-- [ ] F3.2 Buat migrasi arsip, log aktivitas, dan status akun. Uji seeder izin dua kali tanpa duplikasi.
-- [ ] F3.3 Terapkan kebijakan akses per kategori dan tindakan. Ganti pemeriksaan ID tetap di sidebar dan periksa izin di server.
-- [ ] F3.4 Lengkapi pengelolaan akun dan pencabutan sesi. Lindungi admin aktif terakhir.
+- [x] F3.1 Siapkan MySQL khusus pengujian. Verifikasi migrasi dari database kosong dan kueri izin dalam mode ketat.
+- [x] F3.2 Buat migrasi arsip, log aktivitas, dan status akun. Uji seeder izin dua kali tanpa duplikasi.
+- [x] F3.3 Terapkan kebijakan akses per kategori dan tindakan. Ganti pemeriksaan ID tetap di sidebar dan periksa izin di server.
+- [x] F3.4 Lengkapi pengelolaan akun dan pencabutan sesi. Lindungi admin aktif terakhir.
 - [ ] F3.5 Catat aktivitas autentikasi, perubahan akun, dan perubahan izin. Jalankan U01–U04 dan periksa log terkait.
+
+Log autentikasi, akun, dan izin sudah diterapkan. U04 lulus pada tingkat kebijakan akses. Uji HTTP berkas menunggu Fase 4. Penamaan rute daftar kategori mengikuti pola `archives.{kategori}.index`. Terapkan pemeriksaan pemilik dokumen pada setiap aksi ubah.
 
 ### Fase 4 — Arsip LPA (minggu 7–8)
 
@@ -94,6 +96,7 @@
 | 19 Des 2026 | F0.1–F0.4 selesai | Dashboard HTTP 200 di VPS. Migrasi dan dokumen belum terverifikasi di GitHub. | F1.1 Bandingkan kondisi lokal dan VPS. |
 | 19 Des 2026 | F1.1 dan F1.3 selesai | Commit `42653e3`. PHPUnit 3 tes, 27 pemeriksaan lulus pada PHP 8.4 dan SQLite dalam memori. VPS mengembalikan 302 untuk tamu dan 200 untuk admin pada daftar akun. | Jalankan ulang tes pada MySQL di Fase 3. |
 | 19 Des 2026 | F1.4 dan F1.5 selesai untuk prototipe | Keputusan bagian 8 dan UC01–UC09. Pemilik menunda F1.2. | F2.1 Diagram robustness. |
+| 19 Des 2026 | F3.1–F3.4 selesai, F3.5 sebagian | Migrasi MySQL VPS dan verifikasi akun lama berhasil. Commit 7858c9a. PHPUnit MySQL terpisah lulus 5 tes dan 63 pemeriksaan. Seeder dua kali menghasilkan 12 izin. Dashboard, daftar, tambah dan edit akun HTTP 200. Log login dan logout terverifikasi. | F4.1 LPA. Tunda Fase 2 dan pertahankan akses demo sesuai arahan pemilik. |
 
 **Contoh perintah untuk sesi baru**
 
@@ -198,7 +201,7 @@ Siapkan satu admin, satu pegawai khusus LPA, satu pegawai tanpa izin, dan arsip 
 | U11 | Admin memeriksa aktivitas setelah U03–U10 | Pelaku, waktu, objek, tindakan, dan hasil tercatat tanpa rahasia. |
 | U12 | Simulasikan kegagalan penyimpanan dan pemulihan cadangan | Tidak ada arsip rusak. Jumlah data dan berkas hasil pemulihan cocok dengan cadangan. |
 
-Catat hasil aktual, status lulus atau gagal, tanggal, versi aplikasi, dan bukti tangkapan layar untuk setiap ID. Tabel ini berisi target pengujian yang belum dijalankan.
+Catat hasil aktual, status lulus atau gagal, tanggal, versi aplikasi, dan bukti tangkapan layar untuk setiap ID. Status pengujian tercatat di tabel bukti.
 
 ### Bukti pengujian
 
@@ -206,9 +209,9 @@ Centang hanya setelah seluruh skenario pada ID tersebut lulus. Jika gagal, catat
 
 | Lulus | ID | Tanggal dan versi | Hasil aktual dan lokasi bukti |
 |---|---|---|---|
-| [ ] | U01 | — | — |
-| [ ] | U02 | — | — |
-| [ ] | U03 | — | — |
+| [x] | U01 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
+| [x] | U02 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
+| [x] | U03 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
 | [ ] | U04 | — | — |
 | [ ] | U05 | — | — |
 | [ ] | U06 | — | — |
@@ -220,6 +223,8 @@ Centang hanya setelah seluruh skenario pada ID tersebut lulus. Jika gagal, catat
 | [ ] | U12 | — | — |
 
 ## 7. Migrasi dan rilis VPS
+
+**Pembaruan** Peralihan SQLite ke MySQL sudah dilakukan pada Fase 3. Jangan mengimpor ulang SQLite ke database aktif. Untuk rilis berikutnya, gunakan cadangan MySQL terkini dan uji pemulihan pada lingkungan terpisah. Langkah peralihan awal berikut disimpan sebagai referensi.
 
 1. Catat versi kode dan perubahan lokal di VPS. Pastikan migrasi `2026_12_19_000000_create_permission_tables.php` tersedia di repositori sebelum rilis agar instalasi baru dapat memuat dashboard.
 2. Cadangkan SQLite secara konsisten, konfigurasi, dan berkas privat. Uji pemulihan pada lingkungan terpisah. Jangan menyimpan cadangan atau kredensial di Git.
