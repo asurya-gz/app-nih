@@ -63,8 +63,7 @@ Route::middleware(['auth'])->group(function () {
 //     Route::delete('panel/gambarukur/delete/{id}', [GambarUkurController::class, 'delete'])->name('gambarukur.delete');
 // });
 
-// Middleware untuk admin (user dengan id = 1)
-Route::middleware([AdminUserMiddleware::class])->group(function () {
+Route::middleware(['auth', AdminUserMiddleware::class])->group(function () {
     Route::get('panel/user', [UserController::class, 'list']);
     Route::get('panel/user/add', [UserController::class, 'add']);
     Route::post('panel/user/add', [UserController::class, 'insert']);

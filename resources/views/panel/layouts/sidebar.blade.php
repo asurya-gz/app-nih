@@ -45,7 +45,7 @@
       @endif
 
 
-      @if(auth()->user()->id == 1)
+      @if(auth()->user()->role === 'admin')
         <li class="nav-heading">Pengaturan</li>
         <li class="nav-item">
             <a class="nav-link @if(Request::segment(2) != 'user') collapsed @endif " href="{{ url('panel/user') }}">

@@ -15,6 +15,8 @@ class AdminUserMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
+        abort_unless($request->user()?->role === 'admin', 403);
+
         return $next($request);
     }
 }
