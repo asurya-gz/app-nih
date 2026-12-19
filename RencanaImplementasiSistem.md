@@ -10,9 +10,9 @@
 
 **Pembaruan terakhir** 19 Desember 2026
 
-**Posisi saat ini** Fase 3–6 selesai. F1.2 dan Fase 2 tetap ditunda. Akses demo belum siap untuk dokumen sensitif.
+**Posisi saat ini** Rilis demo terverifikasi. F7.1, F7.3 dan dokumentasi teknis F7.4 selesai. HTTPS pada F7.2 dan pengamanan F1.2 ditunda atas keputusan pemilik.
 
-**Mulai dari sini** F7.1. Gunakan [bukti pemulihan Fase 6](docs/PengujianFase6.md). Verifikasi prosedur dengan cadangan terbaru di lingkungan terpisah. Jangan mengimpor ulang SQLite lama ke MySQL aktif atau mengubah akses demo tanpa keputusan pemilik.
+**Mulai dari sini** F2.1 dokumentasi ICONIX ketika pemilik siap melanjutkan laporan. Untuk penggunaan bersama, selesaikan F1.2 dan F7.2 setelah ada keputusan baru. Lihat [catatan rilis](docs/RilisFase7.md) dan [panduan pengguna](docs/PanduanPengguna.md).
 
 ### Catatan serah terima
 
@@ -86,10 +86,10 @@ Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/a
 
 ### Fase 7 — Rilis dan dokumentasi (minggu 12)
 
-- [ ] F7.1 Simulasikan pencadangan, migrasi SQLite ke MySQL, dan pemulihan pada lingkungan terpisah sesuai bagian 7.
-- [ ] F7.2 Verifikasi HTTPS, konfigurasi produksi, dan kesiapan pemulihan sebelum peralihan.
-- [ ] F7.3 Terapkan rilis di VPS, cocokkan data dan berkas, lalu uji login kedua peran, dashboard, unggah, unduh, dan penolakan akses.
-- [ ] F7.4 Catat hasil penerimaan, versi rilis, panduan pengguna, serta bukti untuk Bab IV dan V.
+- [x] F7.1 Simulasikan pencadangan, migrasi SQLite ke MySQL, dan pemulihan pada lingkungan terpisah sesuai bagian 7.
+- [ ] F7.2 Verifikasi HTTPS, konfigurasi produksi, dan kesiapan pemulihan sebelum peralihan. Konfigurasi dan pemulihan sudah diperiksa. HTTPS masih ditunda.
+- [x] F7.3 Terapkan rilis di VPS, cocokkan data dan berkas, lalu uji login kedua peran, dashboard, unggah, unduh, dan penolakan akses.
+- [x] F7.4 Catat hasil penerimaan teknis, versi rilis, panduan pengguna, serta bukti untuk Bab IV dan V. Persetujuan KJPP belum diperoleh.
 
 ### Jurnal sesi
 
@@ -102,6 +102,7 @@ Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/a
 | 19 Des 2026 | F3.5 dan F4.1–F4.4 selesai | Commit cabaf2d, 8 tes MySQL dan 117 pemeriksaan lulus. VPS mengembalikan 200 pada daftar dan formulir LPA. Uji multipart 10 MB tanpa metadata mengembalikan 422 hanya untuk metadata. Tidak ada arsip uji di database aktif. | F5.1 BAP, lanjutkan U05 dan U08 lintas kategori. |
 | 19 Des 2026 | F5.1–F5.4 selesai | Commit 88704f0, MySQL terpisah, 11 tes dan 207 pemeriksaan lulus. VPS memberi HTTP 200 pada dashboard, ketiga daftar, formulir BAP dan Proposal serta log admin. Tamu pada log diarahkan ke login. | F6.1 Data simulasi untuk pengujian penerimaan. |
 | 19 Des 2026 | F6.1–F6.4 selesai | Kandidat d792338 lulus U01–U12, 11 tes PHPUnit dan 207 pemeriksaan. Pemulihan simulasi berhasil. [Bukti](docs/PengujianFase6.md) | F7.1 Verifikasi cadangan rilis. |
+| 19 Des 2026 | F7.1, F7.3, F7.4 selesai untuk rilis demo | Versi 078ff75. Cadangan MySQL dan penyimpanan dipulihkan terpisah. Dua peran diuji di salinan rilis. Admin dan tamu diuji di VPS aktif. [Bukti](docs/RilisFase7.md) | F7.2 dan F1.2 menunggu keputusan pemilik. Fase 2 untuk laporan. |
 
 **Contoh perintah untuk sesi baru**
 
