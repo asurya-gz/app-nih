@@ -1,11 +1,4 @@
-@if (!empty(session('success')))
-    <div class="alert alert-success" role="alert">
-        {{ session('success') }}
-    </div>
+@if(session('error'))
+    <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
 @endif
-
-@if (!empty(session('error')))
-    <div class="alert alert-danger" role="alert">
-        {{ session('error') }}
-    </div>
-@endif
+@include('panel.archives.notices')

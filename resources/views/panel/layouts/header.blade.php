@@ -1,36 +1,8 @@
-<header id="header" class="header fixed-top d-flex align-items-center">
-
-    <div class="d-flex align-items-center justify-content-between">
-      <a href="#" class="logo d-flex align-items-center">
-        {{-- <img src="{{ url('') }}/assets/.png" alt="" style="width: 50px; height: 50px;"> --}}
-        <span class="d-none d-lg-block">FILEA</span>
-        <i class="bi bi-list toggle-sidebar-btn" style="margin-left: 75px;"></i>
-      </a>
-    </div><!-- End Logo -->
-
-
-    <nav class="header-nav ms-auto">
-      <ul class="d-flex align-items-center">
-
-        <li class="nav-item dropdown pe-3">
-
-          <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
-            <img src="{{ url('') }}/assets/user.png" alt="Profile" class="rounded-circle">
-            <span class="d-none d-md-block dropdown-toggle ps-2">{{ Auth::user()->nama }}</span>
-          </a><!-- End Profile Iamge Icon -->
-
-          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
-            <li>
-              <a class="dropdown-item d-flex align-items-center" href="{{ url('logout') }}">
-                <i class="bi bi-box-arrow-right"></i>
-                <span>Logout</span>
-              </a>
-            </li>
-
-          </ul><!-- End Profile Dropdown Items -->
-        </li><!-- End Profile Nav -->
-
-      </ul>
-    </nav><!-- End Icons Navigation -->
-
-  </header><!-- End Header -->
+<header class="topbar">
+    <button type="button" id="open-menu" class="icon-btn mobile-only" aria-controls="sidebar" aria-expanded="false" aria-label="Buka menu"><i class="bi bi-list"></i></button>
+    <span class="office"><i class="bi bi-building"></i> KJPP Region Bekasi</span>
+    <div class="profile">
+        <span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->nama, 0, 1)) }}</span>
+        <div><strong>{{ auth()->user()->nama }}</strong><small>{{ auth()->user()->role === 'admin' ? 'Admin' : 'Pegawai' }}</small></div>
+    </div>
+</header>

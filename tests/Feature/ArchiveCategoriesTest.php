@@ -49,6 +49,7 @@ class ArchiveCategoriesTest extends TestCase
         $this->employee->permissions()->sync(Permission::where('slug', 'like', 'lpa.%')->pluck('id'));
         $this->actingAs($this->employee);
         $this->get('/panel/dashboard')->assertOk()->assertSee('Simulasi lpa')->assertSee('data-category="lpa">1', false)
+            ->assertViewHas('series', fn ($series) => count($series) === 6 && array_sum(array_column($series, 'total')) === 1)
             ->assertDontSee('Simulasi bap')->assertDontSee('Simulasi proposal')->assertDontSee('data-category="bap"', false)
             ->assertDontSee('Log Aktivitas')->assertDontSee('Semua pengguna');
         $this->get('/panel/lpa?q=Simulasi')->assertSee($lpa->title)->assertDontSee($bap->title)->assertDontSee('Simulasi proposal');

@@ -35,6 +35,7 @@ foreach (array_keys(Document::CATEGORIES) as $category) {
             Route::get('/{id}', 'show')->name('show');
             Route::get('/{id}/edit', 'edit')->name('edit');
             Route::put('/{id}', 'save')->name('update');
+            Route::get('/{id}/preview', 'preview')->name('preview');
             Route::get('/{id}/download', 'download')->name('download');
             Route::delete('/{id}', 'destroy')->name('destroy');
             Route::post('/{id}/restore', 'restore')->name('restore');

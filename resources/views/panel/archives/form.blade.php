@@ -20,8 +20,11 @@
         <label class="col-12">Judul
             <input class="form-control" name="title" maxlength="255" value="{{ old('title', $document->title) }}" required>
         </label>
-        <label class="col-12">Berkas PDF (maksimal 10 MB)
-            <input class="form-control" type="file" name="pdf" accept=".pdf,application/pdf" @required(!$document->exists)>
+        <label class="col-12 drop-zone">
+            <i class="bi bi-cloud-arrow-up"></i>
+            <strong id="file-name">Tarik PDF ke sini atau pilih berkas</strong>
+            <span>Satu PDF, maksimal 10 MB</span>
+            <input class="form-control" type="file" aria-describedby="file-name" name="pdf" accept=".pdf,application/pdf" @required(!$document->exists)>
             @if($document->exists)
                 <small>Kosongkan untuk mempertahankan {{ $document->original_name }}.</small>
             @endif

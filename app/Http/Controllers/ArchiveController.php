@@ -170,15 +170,36 @@ class ArchiveController extends Controller
         return redirect($target)->with('success', 'Arsip berhasil disimpan.');
     }
 
+    public function preview(int $id)
+    {
+        return $this->sendPdf($id, true);
+    }
+
     public function download(int $id)
     {
+        return $this->sendPdf($id, false);
+    }
+
+    private function sendPdf(int $id, bool $inline)
+    {
+        $action = $inline ? 'archive.preview' : 'archive.download';
         $document = $this->find($id, 'download');
         $disk = Storage::disk('archives');
         if (!$disk->exists($document->path)) {
-            Activity::record('archive.download', $id, 'failed', $this->category());
+            Activity::record($action, $id, 'failed', $this->category());
             abort(404);
         }
-        Activity::record('archive.download', $id, 'success', $this->category());
+        Activity::record($action, $id, 'success', $this->category());
+
+        if ($inline) {
+            return response()->file($disk->path($document->path), [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="arsip.pdf"',
+                'Cache-Control' => 'private, no-store',
+                'X-Content-Type-Options' => 'nosniff',
+                'X-Frame-Options' => 'SAMEORIGIN',
+            ]);
+        }
 
         return $disk->download($document->path, $document->original_name, [
             'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store',

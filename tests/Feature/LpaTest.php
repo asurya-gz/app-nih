@@ -83,7 +83,12 @@ class LpaTest extends TestCase
         $this->delete($url)->assertForbidden();
         $this->get('/panel/lpa?trash=1')->assertForbidden();
         $this->get("$url/download")->assertOk();
+        $this->get("$url/preview")->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'inline; filename="arsip.pdf"');
+        $this->assertDatabaseHas('activity_logs', ['action' => 'archive.preview', 'object_id' => $doc->id]);
         $other->permissions()->detach(Permission::whereSlug('lpa.download')->firstOrFail()->id);
+        $this->get("$url/preview")->assertForbidden();
         $this->get("$url/download")->assertForbidden();
         $this->assertDatabaseHas('activity_logs', ['action' => 'archive.download', 'result' => 'denied']);
         $doc->forceFill(['category' => 'bap'])->save();

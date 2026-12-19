@@ -16,7 +16,7 @@
         'account.denied' => 'Akses akun', 'audit.denied' => 'Akses log',
         'archive.upload' => 'Unggah', 'archive.create' => 'Formulir unggah',
         'archive.update' => 'Ubah arsip', 'archive.delete' => 'Hapus arsip',
-        'archive.restore' => 'Pulihkan', 'archive.download' => 'Unduh',
+        'archive.restore' => 'Pulihkan', 'archive.download' => 'Unduh', 'archive.preview' => 'Pratinjau PDF',
         'archive.view' => 'Lihat detail', 'archive.viewAny' => 'Daftar arsip',
     ];
 @endphp

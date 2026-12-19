@@ -14,13 +14,14 @@
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-light" href="{{ route("archives.$archiveKey.index") }}">Kembali</a>
         @can('download', $document)
+            <a class="btn btn-outline-primary" href="{{ route("archives.$archiveKey.preview", $document->id) }}" target="_blank" rel="noopener"><i class="bi bi-eye"></i> Pratinjau PDF</a>
             <a class="btn btn-primary" href="{{ route("archives.$archiveKey.download", $document->id) }}">Unduh PDF</a>
         @endcan
         @can('update', $document)
             <a class="btn btn-outline-primary" href="{{ route("archives.$archiveKey.edit", $document->id) }}">Ubah</a>
         @endcan
         @can('delete', $document)
-            <form method="post" action="{{ route("archives.$archiveKey.destroy", $document->id) }}" onsubmit="return confirm('Pindahkan arsip ini ke arsip terhapus?')">
+            <form method="post" action="{{ route("archives.$archiveKey.destroy", $document->id) }}" data-confirm="Pindahkan arsip ini ke arsip terhapus?">
                 @csrf
                 @method('DELETE')
                 <button class="btn btn-outline-danger">Hapus</button>

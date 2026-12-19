@@ -20,7 +20,8 @@
                 <div class="col-md-6">
                     <h5 class="card-title">Daftar Akun</h5>
                     <form action="{{ url('panel/user') }}" method="GET" class="d-flex" style="margin-top: 10px;">
-                      <input type="text" name="search" class="form-control form-control-sm" placeholder="Cari" value="{{ request('search') }}" style="max-width: 230px;" onkeydown="if(event.key === 'Enter'){this.form.submit();}">
+                      <input type="search" aria-label="Cari akun" name="search" class="form-control form-control-sm" placeholder="Cari" value="{{ request('search') }}" style="max-width: 230px;" onkeydown="if(event.key === 'Enter'){this.form.submit();}">
+                      <button class="btn btn-light ms-2">Cari</button>
                   </form>
                 </div>
               <div class="col-md-6" style="text-align: right;">
@@ -28,7 +29,7 @@
               </div>
 
             </div>
-            <table class="table table-striped">
+            <div class="table-responsive"><table class="table">
               <thead>
                 <tr>
 
@@ -49,7 +50,7 @@
                   <td>
                     <a href="{{ url('panel/user/edit/'.$value->id) }}" class="btn btn-primary btn-sm">Edit</a>
                     @if($value->is_active && $value->id !== auth()->id())
-                      <form class="d-inline" method="post" action="{{ route('user.delete', $value->id) }}" onsubmit="return confirm('Nonaktifkan akun ini?')">
+                      <form class="d-inline" method="post" action="{{ route('user.delete', $value->id) }}" data-confirm="Nonaktifkan akun ini?">
                         @csrf
                         @method('DELETE')
                         <button class="btn btn-outline-danger btn-sm">Nonaktifkan</button>
@@ -60,7 +61,7 @@
 
                 @endforeach
               </tbody>
-            </table>
+            </table></div>
             <div class="d-flex justify-content-center">
               {{ $getRecord->links('pagination::bootstrap-4') }}
           </div>
