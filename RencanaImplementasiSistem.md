@@ -10,9 +10,9 @@
 
 **Pembaruan terakhir** 19 Desember 2026
 
-**Posisi saat ini** Fase 3–5 selesai di MySQL VPS. F1.2 dan Fase 2 tetap ditunda.
+**Posisi saat ini** Fase 3–6 selesai. F1.2 dan Fase 2 tetap ditunda. Akses demo belum siap untuk dokumen sensitif.
 
-**Mulai dari sini** Kerjakan F6.1 pada MySQL terpisah. Siapkan data simulasi untuk uji penerimaan, ulangi U01–U11 pada kandidat rilis dan jalankan U12 termasuk pemulihan cadangan. Jangan menjalankan RefreshDatabase terhadap database aktif.
+**Mulai dari sini** F7.1. Gunakan [bukti pemulihan Fase 6](docs/PengujianFase6.md). Verifikasi prosedur dengan cadangan terbaru di lingkungan terpisah. Jangan mengimpor ulang SQLite lama ke MySQL aktif atau mengubah akses demo tanpa keputusan pemilik.
 
 ### Catatan serah terima
 
@@ -79,10 +79,10 @@ Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/a
 
 ### Fase 6 — Pengujian dan perbaikan (minggu 11)
 
-- [ ] F6.1 Siapkan data simulasi dan akun uji pada MySQL terpisah.
-- [ ] F6.2 Jalankan U01–U12 sesuai bagian 6 dan isi tabel bukti di bawah.
-- [ ] F6.3 Jalankan tes otomatis Laravel, perbaiki kegagalan, dan catat hasil uji ulang.
-- [ ] F6.4 Verifikasi seluruh kasus wajib lulus pada versi kandidat rilis.
+- [x] F6.1 Siapkan data simulasi dan akun uji pada MySQL terpisah.
+- [x] F6.2 Jalankan U01–U12 sesuai bagian 6 dan isi tabel bukti di bawah.
+- [x] F6.3 Jalankan tes otomatis Laravel, perbaiki kegagalan, dan catat hasil uji ulang.
+- [x] F6.4 Verifikasi seluruh kasus wajib lulus pada versi kandidat rilis.
 
 ### Fase 7 — Rilis dan dokumentasi (minggu 12)
 
@@ -101,6 +101,7 @@ Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/a
 | 19 Des 2026 | F3.1–F3.4 selesai, F3.5 sebagian | Migrasi MySQL VPS dan verifikasi akun lama berhasil. Commit 7858c9a. PHPUnit MySQL terpisah lulus 5 tes dan 63 pemeriksaan. Seeder dua kali menghasilkan 12 izin. Dashboard, daftar, tambah dan edit akun HTTP 200. Log login dan logout terverifikasi. | F4.1 LPA. Tunda Fase 2 dan pertahankan akses demo sesuai arahan pemilik. |
 | 19 Des 2026 | F3.5 dan F4.1–F4.4 selesai | Commit cabaf2d, 8 tes MySQL dan 117 pemeriksaan lulus. VPS mengembalikan 200 pada daftar dan formulir LPA. Uji multipart 10 MB tanpa metadata mengembalikan 422 hanya untuk metadata. Tidak ada arsip uji di database aktif. | F5.1 BAP, lanjutkan U05 dan U08 lintas kategori. |
 | 19 Des 2026 | F5.1–F5.4 selesai | Commit 88704f0, MySQL terpisah, 11 tes dan 207 pemeriksaan lulus. VPS memberi HTTP 200 pada dashboard, ketiga daftar, formulir BAP dan Proposal serta log admin. Tamu pada log diarahkan ke login. | F6.1 Data simulasi untuk pengujian penerimaan. |
+| 19 Des 2026 | F6.1–F6.4 selesai | Kandidat d792338 lulus U01–U12, 11 tes PHPUnit dan 207 pemeriksaan. Pemulihan simulasi berhasil. [Bukti](docs/PengujianFase6.md) | F7.1 Verifikasi cadangan rilis. |
 
 **Contoh perintah untuk sesi baru**
 
@@ -209,22 +210,24 @@ Catat hasil aktual, status lulus atau gagal, tanggal, versi aplikasi, dan bukti 
 
 ### Bukti pengujian
 
+[Laporan Fase 6 dan lokasi bukti](docs/PengujianFase6.md)
+
 Centang hanya setelah seluruh skenario pada ID tersebut lulus. Jika gagal, catat hasil aktual dan referensi perbaikan sebelum uji ulang.
 
 | Lulus | ID | Tanggal dan versi | Hasil aktual dan lokasi bukti |
 |---|---|---|---|
-| [x] | U01 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
-| [x] | U02 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
-| [x] | U03 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
-| [x] | U04 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
-| [x] | U05 | 19 Des 2026 · 88704f0 | Unggah ketiga kategori dengan nomor sama berhasil · tests/Feature/ArchiveCategoriesTest.php |
-| [x] | U06 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
-| [x] | U07 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
-| [x] | U08 | 19 Des 2026 · 88704f0 | Statistik, pencarian, dan unduh dibatasi kategori · tests/Feature/ArchiveCategoriesTest.php |
-| [x] | U09 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
-| [x] | U10 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
-| [x] | U11 | 19 Des 2026 · 88704f0 | Filter log, pelaku, objek, hasil, batas tanggal WIB dan akses admin lulus · tests/Feature/ArchiveCategoriesTest.php |
-| [ ] | U12 | — | — |
+| [x] | U01 | 19 Des 2026 · d792338 | Login admin berhasil. Sandi salah dan akun nonaktif diarahkan kembali ke login saat membuka dashboard. U01.png |
+| [x] | U02 | 19 Des 2026 · d792338 | Setelah logout, dashboard mengarahkan pengguna ke login (302). U02.png |
+| [x] | U03 | 19 Des 2026 · d792338 | Daftar dan perubahan akun ditolak (403). Nama admin tetap sama. U03.png |
+| [x] | U04 | 19 Des 2026 · d792338 | Dalam sesi yang sama, unduhan LPA berhasil sebelum pencabutan izin dan ditolak (403) sesudahnya. U04.png |
+| [x] | U05 | 19 Des 2026 · d792338 | LPA, BAP, dan Proposal menerima nomor QA-001 pada tahun 2026. Masing-masing tampil di kategori yang benar. U05.png |
+| [x] | U06 | 19 Des 2026 · d792338 | Nomor ganda, PDF palsu, dan unggahan lebih dari 10 MB menghasilkan 422. Tetap ada tiga arsip dan tiga PDF sebelum penggantian. U06.png |
+| [x] | U07 | 19 Des 2026 · d792338 | Nomor dan judul ditemukan pada 2026. Filter 2025 menghasilkan daftar kosong. U07.png |
+| [x] | U08 | 19 Des 2026 · d792338 | Pegawai LPA tidak melihat BAP pada pencarian dan dashboard. Unduhan BAP ditolak (403). U08.png |
+| [x] | U09 | 19 Des 2026 · d792338 | Nama dummy.pdf dan isi hasil unduhan cocok dengan unggahan. U09.png |
+| [x] | U10 | 19 Des 2026 · d792338 | Judul dan PDF LPA diperbarui. Unduhan setelah hapus lunak menghasilkan 404. Pemulihan mengembalikan PDF terbaru. U10.png |
+| [x] | U11 | 19 Des 2026 · d792338 | Admin melihat pelaku, objek, waktu dan hasil penolakan unduh. Pegawai menerima 403 pada log. Sandi uji tidak muncul. U11.png |
+| [x] | U12 | 19 Des 2026 · d792338 | Kegagalan tulis saat unggah dan penggantian menghasilkan 422. Pemulihan MySQL dan empat PDF cocok dengan sumber. U12.png |
 
 ## 7. Migrasi dan rilis VPS
 
