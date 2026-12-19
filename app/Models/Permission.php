@@ -18,14 +18,14 @@ class Permission extends Model
 
     public static function getRecord()
     {
-        $getPermission = Permission::groupBy('groupby')->get();
+        $getPermission = Permission::select('groupby')->distinct()->get();
         $result = array();
         foreach($getPermission as $value)
         {
             $getPermissionGroup = Permission::getPermissionGroup($value->groupby);
             $data = array();
-            $data['id'] = $value->id;
-            $data['nama'] = $value->nama;
+            $data['id'] = $getPermissionGroup->first()->id;
+            $data['nama'] = $value->groupby;
             $group = array();
             foreach($getPermissionGroup as $valueG)
             {
