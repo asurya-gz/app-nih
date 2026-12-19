@@ -10,9 +10,9 @@
 
 **Pembaruan terakhir** 19 Desember 2026
 
-**Posisi saat ini** Fase 3 dan 4 selesai di MySQL VPS. F1.2 dan Fase 2 tetap ditunda.
+**Posisi saat ini** Fase 3–5 selesai di MySQL VPS. F1.2 dan Fase 2 tetap ditunda.
 
-**Mulai dari sini** Kerjakan F5.1 untuk BAP. Gunakan alur LPA sebagai acuan, pisahkan kueri dan izin per kategori, lalu uji akses silang sebelum F5.2.
+**Mulai dari sini** Kerjakan F6.1 pada MySQL terpisah. Siapkan data simulasi untuk uji penerimaan, ulangi U01–U11 pada kandidat rilis dan jalankan U12 termasuk pemulihan cadangan. Jangan menjalankan RefreshDatabase terhadap database aktif.
 
 ### Catatan serah terima
 
@@ -72,10 +72,10 @@ Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/a
 
 ### Fase 5 — BAP, Proposal, dashboard, dan audit (minggu 9–10)
 
-- [ ] F5.1 Terapkan alur arsip pada BAP dan uji setiap tindakan sesuai izin.
-- [ ] F5.2 Terapkan alur arsip pada Proposal dan uji setiap tindakan sesuai izin.
-- [ ] F5.3 Sesuaikan menu dan statistik dashboard. Verifikasi hasil pencarian dan jumlah arsip tidak membocorkan kategori lain.
-- [ ] F5.4 Buat halaman log khusus admin dan verifikasi isi log dengan U11.
+- [x] F5.1 Terapkan alur arsip pada BAP dan uji setiap tindakan sesuai izin.
+- [x] F5.2 Terapkan alur arsip pada Proposal dan uji setiap tindakan sesuai izin.
+- [x] F5.3 Sesuaikan menu dan statistik dashboard. Verifikasi hasil pencarian dan jumlah arsip tidak membocorkan kategori lain.
+- [x] F5.4 Buat halaman log khusus admin dan verifikasi isi log dengan U11.
 
 ### Fase 6 — Pengujian dan perbaikan (minggu 11)
 
@@ -100,6 +100,7 @@ Berkas aktif dan versi lama berada pada disk privat `archives` di `storage/app/a
 | 19 Des 2026 | F1.4 dan F1.5 selesai untuk prototipe | Keputusan bagian 8 dan UC01–UC09. Pemilik menunda F1.2. | F2.1 Diagram robustness. |
 | 19 Des 2026 | F3.1–F3.4 selesai, F3.5 sebagian | Migrasi MySQL VPS dan verifikasi akun lama berhasil. Commit 7858c9a. PHPUnit MySQL terpisah lulus 5 tes dan 63 pemeriksaan. Seeder dua kali menghasilkan 12 izin. Dashboard, daftar, tambah dan edit akun HTTP 200. Log login dan logout terverifikasi. | F4.1 LPA. Tunda Fase 2 dan pertahankan akses demo sesuai arahan pemilik. |
 | 19 Des 2026 | F3.5 dan F4.1–F4.4 selesai | Commit cabaf2d, 8 tes MySQL dan 117 pemeriksaan lulus. VPS mengembalikan 200 pada daftar dan formulir LPA. Uji multipart 10 MB tanpa metadata mengembalikan 422 hanya untuk metadata. Tidak ada arsip uji di database aktif. | F5.1 BAP, lanjutkan U05 dan U08 lintas kategori. |
+| 19 Des 2026 | F5.1–F5.4 selesai | Commit 88704f0, MySQL terpisah, 11 tes dan 207 pemeriksaan lulus. VPS memberi HTTP 200 pada dashboard, ketiga daftar, formulir BAP dan Proposal serta log admin. Tamu pada log diarahkan ke login. | F6.1 Data simulasi untuk pengujian penerimaan. |
 
 **Contoh perintah untuk sesi baru**
 
@@ -216,13 +217,13 @@ Centang hanya setelah seluruh skenario pada ID tersebut lulus. Jika gagal, catat
 | [x] | U02 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
 | [x] | U03 | 19 Des 2026 · 7858c9a | Lulus pada MySQL uji, lihat tests/Feature/AccountAccessTest.php dan AccountManagementTest.php |
 | [x] | U04 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
-| [ ] | U05 | 19 Des 2026 · cabaf2d | LPA lulus, lengkapi uji lintas kategori pada Fase 5 · tests/Feature/LpaTest.php |
+| [x] | U05 | 19 Des 2026 · 88704f0 | Unggah ketiga kategori dengan nomor sama berhasil · tests/Feature/ArchiveCategoriesTest.php |
 | [x] | U06 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
 | [x] | U07 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
-| [ ] | U08 | 19 Des 2026 · cabaf2d | LPA lulus, lengkapi uji lintas kategori pada Fase 5 · tests/Feature/LpaTest.php |
+| [x] | U08 | 19 Des 2026 · 88704f0 | Statistik, pencarian, dan unduh dibatasi kategori · tests/Feature/ArchiveCategoriesTest.php |
 | [x] | U09 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
 | [x] | U10 | 19 Des 2026 · cabaf2d | Lulus pada MySQL uji · tests/Feature/LpaTest.php |
-| [ ] | U11 | — | — |
+| [x] | U11 | 19 Des 2026 · 88704f0 | Filter log, pelaku, objek, hasil, batas tanggal WIB dan akses admin lulus · tests/Feature/ArchiveCategoriesTest.php |
 | [ ] | U12 | — | — |
 
 ## 7. Migrasi dan rilis VPS
